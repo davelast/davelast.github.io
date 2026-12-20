@@ -1,10 +1,13 @@
+---
+layout: null
+---
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dave Lastovskiy</title>
-<meta name="description" content="Dave Lastovskiy builds growth systems for startups, with a focus on consumer health.">
+<title>{{ site.data.home.name | escape }}</title>
+<meta name="description" content="{{ site.data.home.summary | escape }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700&family=DM+Sans:wght@400&display=swap" rel="stylesheet">
@@ -28,37 +31,40 @@ a:focus-visible { outline: 2px solid #0000ee; outline-offset: 4px; }
 [hidden] { display: none; }
 @media (max-width: 600px) { main { padding-top: 72px; } }
 </style>
+<meta name="content-revision" content="{{ site.data.home.revision | escape }}">
 </head>
 <body>
 <main>
   <section id="home">
-    <h1>Dave Lastovskiy</h1>
-    <h2>I build growth systems for startups</h2>
-    <p>I’ve spent the last 10+ years helping startups find, build, and scale repeatable growth.</p>
-    <p>I work hands-on with founders to figure out how to build brands that emote and drive demand. Previously CMO at Eli Health, SVP Marketing at Maximus, VP Marketing at Legacy.</p>
-    <p>At this stage of my career, I’m staying close to the work in a hands on capacity.</p>
+    {% if site.data.home.image != "" %}<img src="{{ site.data.home.image | escape }}" alt="{{ site.data.home.alt | escape }}" width="96" height="96" style="border-radius:50%;object-fit:cover;margin-bottom:16px">{% endif %}
+    <h1>{{ site.data.home.name | escape }}</h1>
+    <h2>{{ site.data.home.headline | escape }}</h2>
+    <p>{{ site.data.home.bio1 | escape }}</p>
+    <p>{{ site.data.home.bio2 | escape }}</p>
+    <p>{{ site.data.home.bio3 | escape }}</p>
     <section class="projects" aria-labelledby="projects-heading">
       <h2 id="projects-heading">Projects</h2>
       <article>
-        <h3><a href="https://protocolcity.com/">Protocol City</a></h3>
-        <p>Creating transparency in compounded medication, and hormone testing markets.</p>
+        <h3><a href="{{ site.data.home.url1 | escape }}">{{ site.data.home.project1 | escape }}</a></h3>
+        <p>{{ site.data.home.description1 | escape }}</p>
       </article>
       <article>
-        <h3><a href="http://getoutlet.co/">Outlet</a></h3>
-        <p>Previously a marketing consultancy, currently a playground.</p>
+        <h3><a href="{{ site.data.home.url2 | escape }}">{{ site.data.home.project2 | escape }}</a></h3>
+        <p>{{ site.data.home.description2 | escape }}</p>
       </article>
       <article>
-        <h3><a href="/make-good-ads/">Make Good Ads</a></h3>
-        <p>A practical guide to ad principles, production, and testing, with templates and 35 examples.</p>
+        <h3><a href="{{ site.data.home.url3 | escape }}">{{ site.data.home.project3 | escape }}</a></h3>
+        <p>{{ site.data.home.description3 | escape }}</p>
       </article>
     </section>
     <div class="socials">
-      <a href="https://www.linkedin.com/in/lastovskiy" aria-label="LinkedIn" title="LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i></a>
-      <a href="https://x.com/davelasto" aria-label="X (@davelasto)" title="X (@davelasto)"><i class="bi bi-twitter-x" aria-hidden="true"></i></a>
+      <a href="{{ site.data.home.linkedin | escape }}" aria-label="LinkedIn" title="LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i></a>
+      <a href="{{ site.data.home.twitter | escape }}" aria-label="X (@davelasto)" title="X (@davelasto)"><i class="bi bi-twitter-x" aria-hidden="true"></i></a>
     </div>
   </section>
 </main>
 
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f44d2b217029462cb561402724c900af"}'></script><!-- End Cloudflare Web Analytics -->
+<script defer src="/site-metrics.js"></script>
 </body>
 </html>
