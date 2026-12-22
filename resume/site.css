@@ -70,14 +70,19 @@ nav a:first-child {
 nav a:first-child:hover { color: var(--link) }
 .intro { padding-block: var(--section) }
 .intro p { max-width: 59ch; margin-top: 14px; text-wrap: pretty }
-footer, .chapter, .next {
+.chapter, .next {
   margin-top: var(--section);
   padding-top: var(--section);
   border-top: 1px solid var(--rule);
 }
-.home .chapter, .home + footer { border-top: 0 }
-footer { padding-bottom: var(--section); flex-wrap: wrap }
-.cta { white-space: nowrap }
+.home .chapter { border-top: 0 }
+#projects h3 a { display: inline; margin: 0 }
+.socials { justify-content: flex-start; gap: 12px; padding-block: var(--section) }
+.socials a, .socials a:visited {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; color: var(--ink); font-size: 24px; text-decoration: none;
+}
+.socials a:hover { color: var(--link) }
 
 /* Both the directory and the stories share a left edge for section titles. */
 .chapter, .copy, .job, .twoup {
