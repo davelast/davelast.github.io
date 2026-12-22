@@ -90,7 +90,7 @@ footer { padding-bottom: var(--section); flex-wrap: wrap }
 .job { grid-template-columns: 31% minmax(0, 1fr); padding-top: 4px }
 .job small { display: block; margin-top: 5px; text-wrap: pretty }
 .job a { display: inline-block; margin-top: 10px }
-.job + .job { border-top: 1px solid var(--rule); margin-top: 20px; padding-top: 20px }
+.job + .job { margin-top: 20px; padding-top: 20px }
 .name { justify-content: flex-start; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 20px }
 .name strong { font: 500 var(--h3)/1.2 var(--heading) }
 .case h1 { max-width: 24ch }
