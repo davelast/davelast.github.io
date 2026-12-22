@@ -75,6 +75,7 @@ footer, .chapter, .next {
   padding-top: var(--section);
   border-top: 1px solid var(--rule);
 }
+.home .chapter, .home + footer { border-top: 0 }
 footer { padding-bottom: var(--section); flex-wrap: wrap }
 .cta { white-space: nowrap }
 
