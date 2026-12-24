@@ -205,3 +205,13 @@ figcaption { margin-top: 8px }
   .year { display: inline }
   .year::before { content: " · " }
 }
+
+/* Résumé overview. Story and film pages keep their own title scale. */
+.resume-display {
+  --h1: clamp(2rem, 1.625rem + 1.5vw, 2.375rem);
+  --display: clamp(2.375rem, 1.875rem + 2vw, 2.875rem);
+}
+.resume-display .display-title { font-size: var(--display) }
+.resume-display nav { border-bottom: none }
+.resume-display .intro p { margin-top: var(--paragraph) }
+.resume-display #work { padding-top: var(--gap) }
