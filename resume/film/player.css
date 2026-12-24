@@ -1,0 +1,18 @@
+html { scroll-padding-top: 0 }
+#resume { display: flow-root }
+#trailer{position:relative;height:100vh;height:100dvh;overflow:hidden;background:#060c0f;color:#fff;isolation:isolate}
+#trailer video{display:block;width:100%;height:100%;object-fit:cover}
+#trailer .bar{position:absolute;bottom:0;inset-inline:0;display:flex;align-items:center;justify-content:space-between;padding:64px 5vw max(20px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#02070beb);pointer-events:none}
+#trailer button,#trailer a{pointer-events:auto;background:none;color:white;border:0;cursor:pointer;padding:0 8px;font:500 12px/1.4 'DM Sans',Arial,sans-serif;letter-spacing:.1em;min-height:46px;min-width:46px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+#trailer button:focus-visible,#trailer a:focus-visible{outline:2px solid #f4c28d}
+#trailer .invite{position:absolute;top:73%;left:50%;transform:translateX(-50%);letter-spacing:.19em;text-transform:uppercase;border-bottom:1px solid #eab579;font-size:11px;white-space:nowrap}
+#trailer [hidden]{display:none}
+#trailer .progress{height:2px;background:#e8b580;position:absolute;bottom:0;width:100%;transform:scaleX(0);transform-origin:left}
+#trailer .bar a{position:absolute;left:50%;transform:translateX(-50%)}
+#trailer .bar button{font-size:14px;letter-spacing:.02em}
+#trailer.fade{opacity:0;transition:opacity .55s}
+@media(max-aspect-ratio:4/9),(min-aspect-ratio:21/9){#trailer video{object-fit:contain}}
+@media(prefers-reduced-motion:reduce){#trailer.fade{transition:none}}
+/* Keep titles inside the frame on square tablets and after a phone rotates. */
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio:7/5){#trailer video{object-fit:contain}}
+#trailer video.rotated{object-fit:contain}
