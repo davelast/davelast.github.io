@@ -20,6 +20,17 @@ def page(key, title, description, eyebrow, intro, body, next_step):
     canonical = 'https://davelasto.com' + route
     next_title, next_url, next_description = next_step
     browser_title = 'Make Good Ads | Dave Lastovskiy' if key == 'start' else f'{title} | Make Good Ads — Dave Lastovskiy'
+    header = f'<header class="guide-header"><p class="guide-eyebrow">{escape(eyebrow)}</p><h1>{escape(title)}</h1><p class="guide-intro">{intro}</p></header>'
+    assets = ''
+    if key == 'principles':
+        header = f'''<header class="guide-header">
+<div class="masthead">Make Good Ads</div>
+<div class="issue"><span>{escape(eyebrow)}</span><h1>{escape(title)}</h1></div>
+<p class="guide-intro">{intro}</p>
+</header>'''
+        assets = """
+<link rel="stylesheet" href="/make-good-ads/principles/principles.css">
+<script defer src="/make-good-ads/principles/principles.js"></script>"""
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -43,12 +54,12 @@ def page(key, title, description, eyebrow, intro, body, next_step):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/make-good-ads/guide.css">
-<script src="/make-good-ads/guide.js" defer></script>
+<script src="/make-good-ads/guide.js" defer></script>{assets}
 </head>
 <body class="guide-page">
 <a class="guide-skip" href="#content">Skip to content</a>
 {navigation(key)}
-<header class="guide-header"><p class="guide-eyebrow">{escape(eyebrow)}</p><h1>{escape(title)}</h1><p class="guide-intro">{intro}</p></header>
+{header}
 <main id="content" class="guide-main">{body}
 <aside class="guide-next"><span class="guide-eyebrow">Next step</span><h2><a href="{next_url}">{next_title} <span aria-hidden="true">→</span></a></h2><p>{next_description}</p></aside>
 </main>

@@ -126,8 +126,34 @@ def template(name, filename, element_id):
     return f'''<details class="working-template"><summary>{name}</summary><p class="small">Use this as a starting document. Complete it with the person responsible for the next step.</p><div class="template-actions"><button type="button" hidden data-copy="{element_id}" aria-describedby="{element_id}-status">Copy template</button><a href="/make-good-ads/templates/{filename}" download>Download {'CSV' if filename.endswith('.csv') else 'text'}</a><span id="{element_id}-status" class="copy-status" role="status" aria-live="polite"></span></div><pre id="{element_id}" tabindex="0">{escape(text)}</pre></details>'''
 
 
-def principle(number, title, explanation, implication, example, misuse):
-    return f'''<article class="principle"><h3>{number}. {title}</h3><p>{explanation}</p><details><summary>Apply it: creative decision, example, and common misuse</summary><dl><dt>Creative decision</dt><dd>{implication}</dd><dt>Worked example · fictional</dt><dd>{example}</dd><dt>Common misuse</dt><dd>{misuse}</dd></dl></details></article>'''
+def principle_index(groups):
+    links = []
+    for section, heading, entries in groups:
+        links.append(f'<a class="index-heading" href="#{section}">{heading}</a>')
+        for slug, label, *_ in entries:
+            links.append(f'<a href="#{slug}">{label}</a>')
+    return f'''<nav class="principle-index" aria-label="Principles">
+<button type="button" hidden aria-expanded="false" aria-controls="principle-links">Principles <span></span></button>
+<div id="principle-links">{''.join(links)}<a class="index-heading" href="#reading">Sources &amp; limits</a></div>
+</nav>'''
+
+
+def principle(number, slug, label, title, explanation, implication, example, misuse):
+    lead, separator, rest = example.partition('. ')
+    if separator:
+        example = f'<strong>{lead}.</strong> {rest}'
+    else:
+        example = f'<strong>{example}</strong>'
+    return f'''<article class="principle" id="{slug}" tabindex="-1">
+<h3><span>{number:02}.</span> {title}</h3>
+<p>{explanation}</p>
+<dl>
+<dt>Creative decision</dt><dd>{implication}</dd>
+<dt class="example-label">Worked example · fictional</dt><dd>{example}</dd>
+<dt>Common misuse</dt><dd>{misuse}</dd>
+</dl>
+</article>'''
+
 
 
 START = '''
@@ -156,84 +182,98 @@ START = '''
 </div><p class="small">Examples illustrate choices. Their inclusion does not verify conversion performance.</p></section>
 '''
 
-PRINCIPLES = '''<nav class="guide-toc" aria-label="On this page"><a href="#argument">The advertising fundamentals</a><a href="#psychology">Buyer psychology</a><a href="#reading">Sources &amp; limits</a></nav>
-<section id="argument"><h2>The argument matters as much as the opening.</h2><p>An ad can be noticed and still fail to explain the product, support its claim, or attract a worthwhile customer. Work through these fundamentals before polishing the hook.</p>'''
-PRINCIPLES += principle('01', 'Know the buying situation',
-    'Define the moment, desired outcome, and alternative. “People aged 25–45” gives a creator less to work with than “someone replacing a bottle that leaks in their work bag.”',
-    'Choose one situation and the language customers use to describe it. Record the source; distinguish a repeated observation from a guess.',
-    'An everyday bottle ad opens on a damp laptop sleeve. The situation makes the product relevant before the ad names a feature.',
-    'Treating a demographic label as an insight, or assuming every buyer has the same problem.')
-PRINCIPLES += principle('02', 'Make the offer worth understanding',
-    'The offer is the product or service, its price and terms, and the outcome someone expects. Copy cannot rescue a proposition the buyer does not value.',
-    'Write one promise and the reason to choose it over the current alternative. Include material price and eligibility details where they affect the decision.',
-    'A cleaning service offers a clearly scoped first clean with a published checklist and transparent price. The promise is knowing what will be done, not a vague claim of perfection.',
-    'Inventing urgency, hiding material terms, or treating a discount as the only possible source of value.')
-PRINCIPLES += principle('03', 'Earn attention that belongs to the offer',
-    'A useful opening attracts someone who might care about the product. Curiosity creates an unanswered question with enough context to make the answer worth pursuing.',
-    'Make the first image and line express the same idea. Pay off the question with the product or argument rather than an unrelated reveal.',
-    'A mattress ad opens on two glasses of water, one on either side of the bed, before a movement demonstration. The scene introduces the particular claim the ad will explain.',
-    'Using a surprising stunt that attracts viewers but leaves them unable to explain why this product matters.')
-PRINCIPLES += principle('04', 'Make the promise believable',
-    'Match evidence to the actual claim. A demonstration can show what happens under specific conditions; a testimonial shows one person’s experience. Neither automatically proves every promised outcome.',
-    'Choose the strongest available evidence, show relevant conditions, and address the main remaining objection. Keep claims within what the evidence supports.',
-    'The bottle ad shows its lid closed, an ordinary bag journey, and the result. Any broader durability claim would need separate support; an edited scene alone does not establish it.',
-    'Replacing evidence with an impressive number, an irrelevant authority, or a customer quote that makes an unsupported general claim.')
-PRINCIPLES += principle('05', 'Make the advertiser recognizable',
-    'The viewer needs a connection between the idea and the brand. Consistent product, packaging, visual, verbal, or sound cues can support that connection; merely adding a small end logo is a weak creative brief.',
-    'Build recognizable cues into the action. Use the brand name with assets that are not yet widely recognized, and check attribution rather than assuming it.',
-    'Across several bottle executions, the same recognizable bottle shape and brand name appear in the demonstration. The situations change while the identity remains consistent.',
-    'Making a memorable film whose idea could be credited to any competitor.')
-PRINCIPLES += principle('06', 'Continue the promise through the next step',
-    'The ad, offer, call to action, and destination should tell one coherent story. Asking for a small action and delivering a large, unexpected commitment creates a different proposition.',
-    'State the action accurately and send people to the matching product, service, or explanation. Review the destination on a phone before launch.',
-    'A cleaning ad says “See what your first clean includes” and opens a page showing scope and price before a booking request.',
-    'Promising a price comparison and sending the click to a generic homepage or a form with no explanation.')
-PRINCIPLES += '''</section><section id="psychology"><h2>Psychology is a way to ask better questions.</h2><p>Use these ideas to improve relevance, comprehension, and evidence. They are not buttons that reliably make people buy. The creative applications below are recommendations to test.</p>'''
-PRINCIPLES += principle('01', 'Fast impressions and deliberate evaluation',
-    'Kahneman distinguishes relatively automatic processing from effortful reasoning. These are modes of processing, not two kinds of customer or literal separate brain compartments.',
-    'Make the immediate impression coherent, and make useful detail available when someone wants to evaluate it. Do not prescribe a compulsory “emotion, then logic” sequence.',
-    'A mattress ad quickly communicates a sleeping situation, then shows the construction, trial terms, and relevant demonstration. Different buyers may attend to different parts.',
-    'Calling all emotion System 1 and all facts System 2, then assuming the labels predict conversion.')
-PRINCIPLES += principle('02', 'Motivation and relevance',
-    'A message has a job only if the buyer sees a reason to consider it. Awareness and motivation are useful briefing lenses; do not assume viewers will sit through the same explanation.',
-    'Decide what the viewer already knows and what would make this purchase relevant. Lead with the missing information rather than restarting the whole category story.',
-    'Someone already comparing cleaning services may need scope and booking certainty. Someone who has never considered hiring one may need a recognizable use case first.',
-    'Giving an interested buyer a long category introduction, or making an unfamiliar offer with no reason to care.')
-PRINCIPLES += principle('03', 'Ease of understanding',
-    'Processing-fluency research examines how ease of processing can influence judgments. Applying it to advertising suggests reducing needless reading and visual effort; it does not prove simple ads always sell more.',
-    'Use familiar words, a clear reading order, legible contrast, and one main message. Preserve the detail needed to understand the offer accurately.',
-    'A bottle static shows the product in a bag, a short headline about the use case, and one specific proof point instead of six competing feature badges.',
-    'Removing meaningful conditions or treating an easy-to-read claim as evidence that the claim is true.')
-PRINCIPLES += principle('04', 'Uncertainty, credibility, and relevant social evidence',
-    'Ask what the buyer is unsure about: whether the product works, whether it fits, whether the seller is reliable, or what happens if it disappoints. Different doubts need different answers.',
-    'Use identifiable, relevant evidence. A customer story can illustrate experience; an expert should be qualified for the claim; trial and return terms should be accurate.',
-    'For a cleaning service, a customer describes what the team did in a situation like the prospect’s, alongside the service checklist and clear booking terms.',
-    'Using anonymous praise or impressive follower counts as a substitute for product evidence.')
-PRINCIPLES += principle('05', 'Gains, losses, and the reference point',
-    'Framing and loss aversion have experimental foundations, but their effects depend on the decision and reference point. There is no universal multiplier that makes a negative headline better.',
-    'Test the desired gain against the relevant cost of the current alternative. Keep both proportionate and truthful.',
-    'A bottle concept can emphasize a dry, organized commute or the inconvenience of another spill. Test whether either attracts customers who actually value the product.',
-    'Claiming losses always motivate twice as much, or escalating fear until the ad stops representing an ordinary buying decision.')
-PRINCIPLES += principle('06', 'Identity and recognizable situations',
-    'Identity is a useful creative lens: what kind of life, role, or standard does the buyer want the purchase to support? Treat the answer as customer research, not a stereotype.',
-    'Show a situation and language the audience recognizes. Let the product play a concrete role in it.',
-    'A first-time host books a cleaning service before guests arrive. The scene supports the desire to feel prepared without claiming all hosts think alike.',
-    'Substituting status clichés or demographic stereotypes for an observed need.')
-PRINCIPLES += principle('07', 'Memory and familiarity',
-    'Ehrenberg-Bass describes distinctive assets in terms of recognition and unique brand association. Consistency gives creative work something to build on; repetition by itself does not guarantee preference or sales.',
-    'Repeat recognizable product and brand cues across new situations. Check whether people connect the ad to the advertiser.',
-    'A mattress brand changes the demonstration but keeps its product appearance, brand name, and recognizable visual treatment across the series.',
-    'Changing every identity cue to make each ad feel new, or assuming more impressions always mean stronger memory.')
-PRINCIPLES += principle('08', 'Friction and perceived effort',
-    'Consider the effort and risk of the next action, not just the desire for the product. Removing a step helps only if the resulting action still serves the buyer and the business.',
-    'Explain what happens after the click, remove avoidable confusion, and keep qualification where it matters.',
-    'A cleaning service shows the service area, scope, and booking steps before asking someone to request a time. The lead has more information, not merely fewer fields.',
-    'Optimizing for the cheapest form submission while ignoring no-shows, unqualified leads, or cancellations.')
-PRINCIPLES += '''</section><section id="reading"><h2>Sources and limits.</h2><p class="small">Research supports particular findings in particular settings. Translating it into a creative brief is our interpretation; validate that interpretation with the relevant business outcome.</p><details><summary>Research, brand evidence, and further reading</summary><ul>
+FUNDAMENTALS = [
+    ('buying-situation', 'Buying situation', 'Know the buying situation',
+        'Define the moment, desired outcome, and alternative. “People aged 25–45” gives a creator less to work with than “someone replacing a bottle that leaks in their work bag.”',
+        'Choose one situation and the language customers use to describe it. Record the source; distinguish a repeated observation from a guess.',
+        'An everyday bottle ad opens on a damp laptop sleeve. The situation makes the product relevant before the ad names a feature.',
+        'Treating a demographic label as an insight, or assuming every buyer has the same problem.'),
+    ('the-offer', 'The offer', 'Make the offer worth understanding',
+        'The offer is the product or service, its price and terms, and the outcome someone expects. Copy cannot rescue a proposition the buyer does not value.',
+        'Write one promise and the reason to choose it over the current alternative. Include material price and eligibility details where they affect the decision.',
+        'A cleaning service offers a clearly scoped first clean with a published checklist and transparent price. The promise is knowing what will be done, not a vague claim of perfection.',
+        'Inventing urgency, hiding material terms, or treating a discount as the only possible source of value.'),
+    ('attention', 'Attention', 'Earn attention that belongs to the offer',
+        'A useful opening attracts someone who might care about the product. Curiosity creates an unanswered question with enough context to make the answer worth pursuing.',
+        'Make the first image and line express the same idea. Pay off the question with the product or argument rather than an unrelated reveal.',
+        'A mattress ad opens on two glasses of water, one on either side of the bed, before a movement demonstration. The scene introduces the particular claim the ad will explain.',
+        'Using a surprising stunt that attracts viewers but leaves them unable to explain why this product matters.'),
+    ('believability', 'Believability', 'Make the promise believable',
+        'Match evidence to the actual claim. A demonstration can show what happens under specific conditions; a testimonial shows one person’s experience. Neither automatically proves every promised outcome.',
+        'Choose the strongest available evidence, show relevant conditions, and address the main remaining objection. Keep claims within what the evidence supports.',
+        'The bottle ad shows its lid closed, an ordinary bag journey, and the result. Any broader durability claim would need separate support; an edited scene alone does not establish it.',
+        'Replacing evidence with an impressive number, an irrelevant authority, or a customer quote that makes an unsupported general claim.'),
+    ('recognition', 'Recognition', 'Make the advertiser recognizable',
+        'The viewer needs a connection between the idea and the brand. Consistent product, packaging, visual, verbal, or sound cues can support that connection; merely adding a small end logo is a weak creative brief.',
+        'Build recognizable cues into the action. Use the brand name with assets that are not yet widely recognized, and check attribution rather than assuming it.',
+        'Across several bottle executions, the same recognizable bottle shape and brand name appear in the demonstration. The situations change while the identity remains consistent.',
+        'Making a memorable film whose idea could be credited to any competitor.'),
+    ('next-step', 'Next step', 'Continue the promise through the next step',
+        'The ad, offer, call to action, and destination should tell one coherent story. Asking for a small action and delivering a large, unexpected commitment creates a different proposition.',
+        'State the action accurately and send people to the matching product, service, or explanation. Review the destination on a phone before launch.',
+        'A cleaning ad says “See what your first clean includes” and opens a page showing scope and price before a booking request.',
+        'Promising a price comparison and sending the click to a generic homepage or a form with no explanation.'),
+]
+
+PSYCHOLOGY = [
+    ('first-impressions', 'First impressions', 'Fast impressions and deliberate evaluation',
+        'Kahneman distinguishes relatively automatic processing from effortful reasoning. These are modes of processing, not two kinds of customer or literal separate brain compartments.',
+        'Make the immediate impression coherent, and make useful detail available when someone wants to evaluate it. Do not prescribe a compulsory “emotion, then logic” sequence.',
+        'A mattress ad quickly communicates a sleeping situation, then shows the construction, trial terms, and relevant demonstration. Different buyers may attend to different parts.',
+        'Calling all emotion System 1 and all facts System 2, then assuming the labels predict conversion.'),
+    ('motivation', 'Motivation', 'Motivation and relevance',
+        'A message has a job only if the buyer sees a reason to consider it. Awareness and motivation are useful briefing lenses; do not assume viewers will sit through the same explanation.',
+        'Decide what the viewer already knows and what would make this purchase relevant. Lead with the missing information rather than restarting the whole category story.',
+        'Someone already comparing cleaning services may need scope and booking certainty. Someone who has never considered hiring one may need a recognizable use case first.',
+        'Giving an interested buyer a long category introduction, or making an unfamiliar offer with no reason to care.'),
+    ('clarity', 'Clarity', 'Ease of understanding',
+        'Processing-fluency research examines how ease of processing can influence judgments. Applying it to advertising suggests reducing needless reading and visual effort; it does not prove simple ads always sell more.',
+        'Use familiar words, a clear reading order, legible contrast, and one main message. Preserve the detail needed to understand the offer accurately.',
+        'A bottle static shows the product in a bag, a short headline about the use case, and one specific proof point instead of six competing feature badges.',
+        'Removing meaningful conditions or treating an easy-to-read claim as evidence that the claim is true.'),
+    ('credibility', 'Credibility', 'Uncertainty, credibility, and relevant social evidence',
+        'Ask what the buyer is unsure about: whether the product works, whether it fits, whether the seller is reliable, or what happens if it disappoints. Different doubts need different answers.',
+        'Use identifiable, relevant evidence. A customer story can illustrate experience; an expert should be qualified for the claim; trial and return terms should be accurate.',
+        'For a cleaning service, a customer describes what the team did in a situation like the prospect’s, alongside the service checklist and clear booking terms.',
+        'Using anonymous praise or impressive follower counts as a substitute for product evidence.'),
+    ('gains-and-losses', 'Gains and losses', 'Gains, losses, and the reference point',
+        'Framing and loss aversion have experimental foundations, but their effects depend on the decision and reference point. There is no universal multiplier that makes a negative headline better.',
+        'Test the desired gain against the relevant cost of the current alternative. Keep both proportionate and truthful.',
+        'A bottle concept can emphasize a dry, organized commute or the inconvenience of another spill. Test whether either attracts customers who actually value the product.',
+        'Claiming losses always motivate twice as much, or escalating fear until the ad stops representing an ordinary buying decision.'),
+    ('identity', 'Identity', 'Identity and recognizable situations',
+        'Identity is a useful creative lens: what kind of life, role, or standard does the buyer want the purchase to support? Treat the answer as customer research, not a stereotype.',
+        'Show a situation and language the audience recognizes. Let the product play a concrete role in it.',
+        'A first-time host books a cleaning service before guests arrive. The scene supports the desire to feel prepared without claiming all hosts think alike.',
+        'Substituting status clichés or demographic stereotypes for an observed need.'),
+    ('memory', 'Memory', 'Memory and familiarity',
+        'Ehrenberg-Bass describes distinctive assets in terms of recognition and unique brand association. Consistency gives creative work something to build on; repetition by itself does not guarantee preference or sales.',
+        'Repeat recognizable product and brand cues across new situations. Check whether people connect the ad to the advertiser.',
+        'A mattress brand changes the demonstration but keeps its product appearance, brand name, and recognizable visual treatment across the series.',
+        'Changing every identity cue to make each ad feel new, or assuming more impressions always mean stronger memory.'),
+    ('friction', 'Friction', 'Friction and perceived effort',
+        'Consider the effort and risk of the next action, not just the desire for the product. Removing a step helps only if the resulting action still serves the buyer and the business.',
+        'Explain what happens after the click, remove avoidable confusion, and keep qualification where it matters.',
+        'A cleaning service shows the service area, scope, and booking steps before asking someone to request a time. The lead has more information, not merely fewer fields.',
+        'Optimizing for the cheapest form submission while ignoring no-shows, unqualified leads, or cancellations.'),
+]
+
+PRINCIPLES = principle_index([
+    ('argument', 'The advertising fundamentals', FUNDAMENTALS),
+    ('psychology', 'Buyer psychology', PSYCHOLOGY),
+])
+PRINCIPLES += '<div class="principle-copy">'
+PRINCIPLES += '''<section id="argument"><h2>The argument matters as much as the opening.</h2><p>An ad can be noticed and still fail to explain the product, support its claim, or attract a worthwhile customer. Work through these fundamentals before polishing the hook.</p>'''
+PRINCIPLES += '\n'.join(principle(i, *entry) for i, entry in enumerate(FUNDAMENTALS, 1))
+PRINCIPLES += '</section>'
+PRINCIPLES += '''<section id="psychology"><h2>Psychology is a way to ask better questions.</h2><p>Use these ideas to improve relevance, comprehension, and evidence. They are not buttons that reliably make people buy. The creative applications below are recommendations to test.</p>'''
+PRINCIPLES += '\n'.join(principle(i, *entry) for i, entry in enumerate(PSYCHOLOGY, 1))
+PRINCIPLES += '</section>'
+PRINCIPLES += '''<section id="reading"><h2>Sources and limits.</h2><p class="small">Research supports particular findings in particular settings. Translating it into a creative brief is our interpretation; validate that interpretation with the relevant business outcome.</p><details><summary>Research, brand evidence, and further reading</summary><ul>
 <li><a href="https://kahneman.scholar.princeton.edu/document/8">Kahneman: Maps of Bounded Rationality</a> — processing modes, framing, and judgment under uncertainty.</li>
 <li><a href="https://psy2.ucsd.edu/~pwinkiel/reber-schwarz-winkielman-beauty-PSPR-2004.pdf">Reber, Schwarz &amp; Winkielman: Processing Fluency and Aesthetic Pleasure</a> — a research account of processing ease and judgment, not a direct Meta conversion study.</li>
 <li><a href="https://marketingscience.info/news-and-insights/brands-of-distinction">Ehrenberg-Bass: Brands of Distinction</a> — building and assessing recognizable brand assets.</li>
-</ul></details></section>'''
+</ul></details></section></div>'''
 
 PRODUCTION = '''<nav class="guide-toc" aria-label="On this page"><a href="#research">Research &amp; brief</a><a href="#concepts">Concepts</a><a href="#format">Format &amp; length</a><a href="#worked">Worked assignment</a><a href="#delivery">Delivery</a></nav>
 <section id="research"><h2>01 / Find the material before writing the line.</h2><p>Read reviews, support conversations, interviews, search questions, and competitor offers. Look for the moment someone starts looking, what they tried before, and what makes them hesitate.</p><p>Build a small evidence sheet: <strong>customer observation → source → possible promise → evidence available → unanswered question.</strong> Mark assumptions so they can be challenged.</p><details><summary>A useful observation versus a guess</summary><p><strong>Observation:</strong> several interviewees describe checking the lid before putting a bottle beside a laptop. <strong>Hypothesis:</strong> confidence in carrying it may be a stronger angle than hydration reminders. <strong>Missing evidence:</strong> whether the product performs under the conditions the proposed ad would show.</p><p class="small">Fictional example. Do not present invented interviews as customer research.</p></details>
@@ -298,7 +338,10 @@ def build():
     for key, title, description, eyebrow, intro, body, next_step in pages:
         folder = GUIDE if key == 'start' else GUIDE / key
         folder.mkdir(parents=True, exist_ok=True)
-        (folder / 'index.html').write_text(page(key, title, description, eyebrow, intro, body, next_step))
+        html = page(key, title, description, eyebrow, intro, body, next_step)
+        if (ROOT / 'site-metrics.js').is_file():
+            html = html.replace('</body>', '<script defer src="/site-metrics.js"></script>\n</body>')
+        (folder / 'index.html').write_text(html)
     print('Rendered 4 guide pages and 7 working templates.')
 
 
